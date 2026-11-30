@@ -1,5 +1,3 @@
--- discord.gg/syncrypt
-
 local obj = setmetatable({}, {
 	__index = function(p1, p2)
 		return game:GetService(p2)
