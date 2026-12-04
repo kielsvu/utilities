@@ -109,7 +109,7 @@ local function createLabel(name, y, height, textSize)
 end
 
 local title = createLabel("Title", 0.12, 75, 62)
-title.Text = rich("NexoraHub - AutoBounty (ALPHA)", 232, 160, 191)
+title.Text = rich("NexoraHub - AutoBounty\n(ALPHA)", 232, 160, 191)
 
 local subtitle = createLabel("Subtitle", 0.29, 55, 28)
 subtitle.Text =
