@@ -438,36 +438,44 @@ local t1 = {
 			Frame7.Visible = false
 			CanvasGroup2.Visible = false
 		end)
-		-- Window controls: minimize, maximize/restore, and close.
+		-- Window controls: NightHub-style fold/unfold with the Glass UI styling.
 		local normalSize = UDim2.fromOffset(v19.Size.X.Offset + 5, v19.Size.Y.Offset + 5)
 		local normalPosition = CanvasGroup.Position
 		local isMaximized = false
 		local isMinimized = false
 		local isClosed = false
 
-		local RestoreButton = Instance.new("TextButton")
+		local RestoreButton = Instance.new("ImageButton")
 		local RestoreCorner = Instance.new("UICorner")
 		local RestoreStroke = Instance.new("UIStroke")
+		local RestoreIcon = Instance.new("ImageLabel")
 		RestoreButton.Name = "NightHubRestore"
 		RestoreButton.Parent = ScreenGui
-		RestoreButton.AnchorPoint = Vector2.new(0.5, 0.5)
-		RestoreButton.Position = UDim2.new(0.5, 0, 0.08, 0)
-		RestoreButton.Size = UDim2.fromOffset(150, 38)
+		RestoreButton.AnchorPoint = Vector2.new(0, 0.5)
+		RestoreButton.Position = UDim2.new(0, 20, 0.5, 0)
+		RestoreButton.Size = UDim2.fromOffset(48, 48)
 		RestoreButton.BackgroundColor3 = Color3.fromRGB(25, 29, 39)
 		RestoreButton.BackgroundTransparency = 0.12
 		RestoreButton.BorderSizePixel = 0
-		RestoreButton.Text = "NightHub  •  Restore"
-		RestoreButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-		RestoreButton.TextSize = 13
-		RestoreButton.Font = Enum.Font.GothamSemibold
+		RestoreButton.Image = ""
 		RestoreButton.Visible = false
 		RestoreButton.Active = true
 		RestoreButton.AutoButtonColor = false
+		RestoreButton.ZIndex = 150
 		RestoreCorner.Parent = RestoreButton
 		RestoreCorner.CornerRadius = UDim.new(1, 0)
 		RestoreStroke.Parent = RestoreButton
 		RestoreStroke.Color = Color3.fromRGB(255, 255, 255)
 		RestoreStroke.Transparency = 0.45
+		RestoreIcon.Name = "RestoreIcon"
+		RestoreIcon.Parent = RestoreButton
+		RestoreIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+		RestoreIcon.Position = UDim2.fromScale(0.5, 0.5)
+		RestoreIcon.Size = UDim2.fromScale(0.58, 0.58)
+		RestoreIcon.BackgroundTransparency = 1
+		RestoreIcon.Image = v19.Icon
+		RestoreIcon.ScaleType = Enum.ScaleType.Fit
+		RestoreIcon.ZIndex = 151
 
 		local function closeDropdown()
 			CanvasGroup2.Visible = false
@@ -477,22 +485,32 @@ local t1 = {
 		end
 
 		local function restoreWindow()
-			if isClosed then return end
+			if isClosed or not isMinimized then return end
 			isMinimized = false
 			RestoreButton.Visible = false
 			CanvasGroup.Visible = true
-			TweenService:Create(CanvasGroup, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			CanvasGroup.GroupTransparency = 1
+			TweenService:Create(CanvasGroup, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 				Size = isMaximized and CanvasGroup.Size or normalSize,
+				Position = isMaximized and UDim2.new(0.5, 0, 0.5, 0) or normalPosition,
 				GroupTransparency = 0
 			}):Play()
 		end
 
 		TextButton.Activated:Connect(function()
-			if isClosed then return end
+			if isClosed or isMinimized then return end
 			closeDropdown()
 			isMinimized = true
-			CanvasGroup.Visible = false
-			RestoreButton.Visible = true
+			local hideTween = TweenService:Create(CanvasGroup, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				GroupTransparency = 1
+			})
+			hideTween:Play()
+			hideTween.Completed:Once(function()
+				if isMinimized and not isClosed then
+					CanvasGroup.Visible = false
+					RestoreButton.Visible = true
+				end
+			end)
 		end)
 
 		RestoreButton.Activated:Connect(restoreWindow)
@@ -521,7 +539,16 @@ local t1 = {
 		TextButton3.Activated:Connect(function()
 			if isClosed then return end
 			isClosed = true
-			ScreenGui:Destroy()
+			local closeTween = TweenService:Create(CanvasGroup, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				GroupTransparency = 1,
+				Size = UDim2.fromOffset(0, 0)
+			})
+			closeTween:Play()
+			closeTween.Completed:Once(function()
+				if ScreenGui.Parent then
+					ScreenGui:Destroy()
+				end
+			end)
 		end)
 
 		v12(Frame4, CanvasGroup)
