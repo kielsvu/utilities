@@ -8,7 +8,7 @@ local obj = setmetatable({}, {
 local t2 = {}
 local UserInputService = obj.UserInputService
 local TweenService = obj.TweenService
-local CoreGui = game:WaitForChild("CoreGui")
+local CoreGui = game:GetService("CoreGui")
 
 local function v7(p3, p4)
 	local v8 = p4 or {}
@@ -979,7 +979,7 @@ local t1 = {
 						end
 					}, p19)
 
-					v114.Default = v114.Default or v114.Mutli and {} or ""
+					v114.Default = v114.Default or (v114.Multi and {} or "")
 					v114.Desc = v114.Desc or v114.Description or ""
 
 					local t6 = {
@@ -1758,7 +1758,7 @@ local t1 = {
 						TextLabel4.Text = p39
 					end,
 					SetDesc = function(p40, p41)
-						if #v192.Desc ~= 0 then
+						if #v192.Content ~= 0 then
 							TextLabel5.Text = p41
 
 							return
