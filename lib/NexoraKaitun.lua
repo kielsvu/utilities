@@ -122,7 +122,7 @@ local title = createLabel("Title", 0.22, 45, 32)
 title.Text = rich("NexoraHub - Bounty", 232, 160, 191)
 
 local subtitle = createLabel("Subtitle", 0.32, 35, 20)
-subtitle.Text = rich("Made by ", 255, 255, 255) .. rich("Ykiel (Kielstfu)", 232, 160, 191)
+subtitle.Text = rich("Made by ", 255, 255, 255) .. rich("ykiel (kielstfu)", 232, 160, 191)
 
 local bounty = createLabel("Bounty", 0.40, 30, 18)
 bounty.Text = rich("Bounty/Honor: ", 255, 255, 255) .. rich("-", 232, 160, 191)
