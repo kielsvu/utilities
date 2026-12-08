@@ -1970,10 +1970,13 @@ replicatedStorage.Remotes.FX.OnClientEvent:Connect(function(arg, arg2)
 			return
 		end
 
-		if not table.find(genv.ConfigAutoBounty.Settings.DodgeSkills, arg2.Name) then
-			return
-		end
-
+		local dodgeSkills = genv.ConfigAutoBounty.Settings.DodgeSkills or {
+							"Kitsune.C", "Kitsune.ZTransformed", "Ghoul.Grab", "Ghoul.Tentacle",
+							"Portal.XInit", "Door.X", "CursedDualKatana.Z", "CursedDualKatana.X",
+							"TrueTripleKatana.Skill2", "SoulGuitar.Z", "SoulGuitar.XChargeUp",
+						}
+						if not table.find(dodgeSkills, arg2.Name) then
+							
 		local humanoidRootPart2 = sender.Character:FindFirstChild("HumanoidRootPart")
 		local n = humanoidRootPart2 and humanoidRootPart.Position - humanoidRootPart2.Position
 
