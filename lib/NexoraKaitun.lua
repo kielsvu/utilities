@@ -1,5 +1,7 @@
 local players = game:GetService("Players")
 local runService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
 
 local player = players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -7,6 +9,11 @@ local playerGui = player:WaitForChild("PlayerGui")
 local oldGui = playerGui:FindFirstChild("NexoraHub")
 if oldGui then
 	oldGui:Destroy()
+end
+
+local oldBlur = Lighting:FindFirstChild("NexoraHubBlur")
+if oldBlur then
+	oldBlur:Destroy()
 end
 
 local function rich(text, r, g, b)
@@ -37,13 +44,10 @@ gui.DisplayOrder = 999999
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
-local dim = Instance.new("Frame")
-dim.Name = "Dim"
-dim.Size = UDim2.fromScale(1, 1)
-dim.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-dim.BackgroundTransparency = 0.50
-dim.BorderSizePixel = 0
-dim.Parent = gui
+local blur = Instance.new("BlurEffect")
+blur.Name = "NexoraHubBlur"
+blur.Size = 10
+blur.Parent = Lighting
 
 local root = Instance.new("Frame")
 root.Name = "Root"
@@ -69,12 +73,15 @@ local function updateScale()
 	end
 
 	local viewport = camera.ViewportSize
-	local scale = math.min(
-		viewport.X / 1400,
-		viewport.Y / 800
-	)
 
-	uiScale.Scale = math.clamp(scale, 0.48, 1.20)
+	local scaleX = viewport.X / 1100
+	local scaleY = viewport.Y / 520
+
+	uiScale.Scale = math.clamp(
+		math.min(scaleX, scaleY, 1.2),
+		0.35,
+		1.2
+	)
 end
 
 updateScale()
@@ -108,26 +115,63 @@ local function createLabel(name, y, height, textSize)
 	return label
 end
 
-local title = createLabel("Title", 0.12, 75, 62)
+local title = createLabel("Title", 0.22, 45, 32)
 title.Text = rich("NexoraHub - Bounty(ALPHA)", 232, 160, 191)
 
-local subtitle = createLabel("Subtitle", 0.29, 55, 28)
+local subtitle = createLabel("Subtitle", 0.32, 35, 20)
 subtitle.Text =
 	rich("Made by ", 255, 255, 255)
 	.. rich("Ykiel (Kielstfu)", 232, 160, 191)
 
-local timer = createLabel("Timer", 0.39, 60, 28)
+local bounty = createLabel("Bounty", 0.40, 30, 17)
+bounty.Text = "Bounty: -"
+
+local timer = createLabel("Timer", 0.47, 30, 17)
 timer.RichText = false
 timer.Text = "0 Hours, 0 Minutes, 0 Seconds"
 
-local discord = createLabel("Discord", 0.49, 55, 24)
+local discord = createLabel("Discord", 0.54, 30, 17)
 discord.Text = rich("discord.gg/rxsAtJtWbF", 232, 160, 191)
 
-local startTime = os.clock()
+local folderPath = "NexoraHub"
+local filePath = folderPath .. "/timer.json"
+
+local function initializeTimer()
+	if not isfolder(folderPath) then
+		makefolder(folderPath)
+	end
+
+	if isfile(filePath) then
+		local success, data = pcall(function()
+			return HttpService:JSONDecode(readfile(filePath))
+		end)
+
+		if success and type(data) == "table"
+			and type(data.startedAt) == "number" then
+			return data.startedAt
+		end
+	end
+
+	local timestamp = os.time()
+
+	local success, encoded = pcall(function()
+		return HttpService:JSONEncode({
+			startedAt = timestamp
+		})
+	end)
+
+	if success then
+		writefile(filePath, encoded)
+	end
+
+	return timestamp
+end
+
+local startTime = initializeTimer()
 
 local timerConnection = runService.RenderStepped:Connect(function()
 	if timer.Parent then
-		timer.Text = formatTime(os.clock() - startTime)
+		timer.Text = formatTime(os.time() - startTime)
 	end
 end)
 
@@ -145,6 +189,10 @@ function hud:SetDiscord(text)
 	discord.Text = rich(text, 232, 160, 191)
 end
 
+function hud:SetBounty(amount)
+	bounty.Text = "Bounty: " .. tostring(amount)
+end
+
 function hud:Destroy()
 	if scaleConnection then
 		scaleConnection:Disconnect()
@@ -156,7 +204,13 @@ function hud:Destroy()
 		timerConnection = nil
 	end
 
+	if blur then
+		blur:Destroy()
+	end
+
 	if gui then
 		gui:Destroy()
 	end
 end
+
+return hud
