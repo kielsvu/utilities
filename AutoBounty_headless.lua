@@ -192,35 +192,39 @@ AutoBounty.HopUtility = {}
 AutoBounty.EspUtility = {}
 AutoBounty.GravityUtility = {}
 
-
 -- Headless tracker: no UI, just state needed for webhooks and file writes
 local autoBountyUI = {
 	Total = 0,
 	Earned = 0,
 	Kills = 0,
 	UserId = nil,
-	SetStatus = function() end,
-	SetTarget = function(arg)
-		if arg then
-			autoBountyUI.UserId = arg.UserId
-		else
-			autoBountyUI.UserId = nil
-		end
-	end,
-	AddEarned = function(n)
-		autoBountyUI.Earned = autoBountyUI.Earned + n
-	end,
-	AddKill = function()
-		autoBountyUI.Kills = autoBountyUI.Kills + 1
-	end,
-	SetTotal = function(n)
-		autoBountyUI.Total = n
-	end,
-	AddTotal = function(n)
-		autoBountyUI.SetTotal(autoBountyUI.Total + n)
-	end,
 }
 
+autoBountyUI.SetStatus = function() end
+
+autoBountyUI.SetTarget = function(arg)
+	if arg then
+		autoBountyUI.UserId = arg.UserId
+	else
+		autoBountyUI.UserId = nil
+	end
+end
+
+autoBountyUI.AddEarned = function(n)
+	autoBountyUI.Earned = autoBountyUI.Earned + n
+end
+
+autoBountyUI.AddKill = function()
+	autoBountyUI.Kills = autoBountyUI.Kills + 1
+end
+
+autoBountyUI.SetTotal = function(n)
+	autoBountyUI.Total = n
+end
+
+autoBountyUI.AddTotal = function(n)
+	autoBountyUI.SetTotal(autoBountyUI.Total + n)
+end
 
 local tweenUtility = AutoBounty.TweenUtility
 
