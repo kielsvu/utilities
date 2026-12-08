@@ -176,14 +176,14 @@ local AutoBounty = { TargetUtility = {}, TweenUtility = {}, SkillsUtility = {} }
 local tbl2 = { Blacklist = {} }
 local v, data
 
-local FOLDER = "NexoraHub"
-if not isfolder(FOLDER) then
-	makefolder(FOLDER)
+local Folder = "NexoraHub"
+if not isfolder(Folder) then
+	makefolder(Folder)
 end
 
-if isfile(FOLDER .. "/Dangerous.json") then
+if isfile(Folder .. "/Dangerous.json") then
 	v = tbl2
-	data = Services.HttpService:JSONDecode(readfile(FOLDER .. "/Dangerous.json")) or {}
+	data = Services.HttpService:JSONDecode(readfile(Folder .. "/Dangerous.json")) or {}
 else
 	v = tbl2
 	data = {}
@@ -1947,7 +1947,7 @@ stateUtility.MarkDangerous = function(arg)
 	if arg then
 		stateUtility.Blacklist[arg] = true
 		stateUtility.Dangerous[tostring(arg.UserId)] = true
-		writefile(FOLDER .. "/Dangerous.json", Services.HttpService:JSONEncode(stateUtility.Dangerous))
+		writefile(Folder .. "/Dangerous.json", Services.HttpService:JSONEncode(stateUtility.Dangerous))
 		return
 	end
 end
@@ -3064,7 +3064,7 @@ task.spawn(function()
 end)
 
 
-autoBountyUI.SetTotal(tonumber(isfile(FOLDER .. "/TotalBounty.txt") and readfile(FOLDER .. "/TotalBounty.txt")) or 0)
+autoBountyUI.SetTotal(tonumber(isfile(Folder .. "/TotalBounty.txt") and readfile(Folder .. "/TotalBounty.txt")) or 0)
 
 local suspiciousKills
 
@@ -3172,7 +3172,7 @@ task.spawn(function()
 				autoBountyUI.AddEarned(value2 - value)
 				autoBountyUI.AddKill()
 				autoBountyUI.AddTotal(value2 - value)
-				writefile(FOLDER .. "/TotalBounty.txt", tostring(autoBountyUI.Total))
+				writefile(Folder .. "/TotalBounty.txt", tostring(autoBountyUI.Total))
 				local webhook = stateUtility.Webhook
 				local str2 = "+" .. stateUtility.Format(value2 - value)
 				local tbl4 = {}
