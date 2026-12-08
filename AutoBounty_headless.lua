@@ -866,6 +866,9 @@ gravityUtility.Teleport = function(arg, arg2)
 		if arg.Parent ~= character then
 			humanoid:EquipTool(arg)
 			task.wait(0.5)
+			for _, conn in pairs(getconnections(replicatedStorage.Effect.Bindable.Event)) do
+				conn:Disable()
+			end
 		end
 
 		local now2 = tick()
@@ -892,6 +895,10 @@ gravityUtility.Teleport = function(arg, arg2)
 		end
 
 		v5.NextAt = v6 + n
+
+				for _, conn in pairs(getconnections(replicatedStorage.Effect.Bindable.Event)) do
+			conn:Disable()
+		end
 
 		for i = 1, 8 do
 			task.wait(0.25)
