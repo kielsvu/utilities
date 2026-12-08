@@ -1649,7 +1649,9 @@ espUtility.Spectate = function(arg, wanted)
 						).Unit
 					)
 					b = A > 0.7 and workspace:Raycast(L, X * Q, raycastParams)
-					Q = if b then math.max((b.Position - L).Magnitude - 1, 5) else Q
+					if b then
+							Q = math.max((b.Position - L).Magnitude - 1, 5)
+						end
 					arg.CFrame = CFrame.lookAt(
 						L + X * Q,
 						L,
