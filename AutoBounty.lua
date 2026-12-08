@@ -55,6 +55,7 @@ getgenv().ConfigAutoBounty = getgenv().ConfigAutoBounty
 		BountyLock = { false, 30000000 },
 	}
 
+loadstring(game:HttpGet("https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/lib/NexoraKaitun.lua"))()
 
 do
 	local Hooks = getgenv().AutoBountyHooks
