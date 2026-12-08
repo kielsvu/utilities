@@ -1488,7 +1488,7 @@ AutoBounty.AimUtility.Connection = Services.RunService.Heartbeat:Connect(functio
 	end
 	local p = AutoBounty.TargetUtility.Target
 	local N = p and (p:FindFirstChild("HumanoidRootPart"))
-		if (N then N ~= A.Part) else not N then
+		if N then N ~= A.Part else not N then
 		A.Part, A.Last, A.LastAt, A.Velocity = N, N and N.Position, tick(), Vector3.new(0.0, 0.0, 0.0)
 		return
 	end
