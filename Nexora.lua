@@ -2293,10 +2293,8 @@ function e.Window(ac, k)
     d._controlsDirty = true
     table.insert(d._connections, l.DescendantAdded:Connect(function() d._controlsDirty = true end))
     table.insert(d._connections, l.DescendantRemoving:Connect(function() d._controlsDirty = true end))
-    d:_enableDrag()
     d.MaxSize = k.MaxSize
     d.KeepOnScreen = k.KeepOnScreen ~= false
-    d:_enableResize(k.MinSize or Vector2.new(480, 360))
     local A = k.ConfigurationSaving
     if type(A) == B and A.Enabled ~= false then
         d.ConfigFolder = A.FolderName or H
