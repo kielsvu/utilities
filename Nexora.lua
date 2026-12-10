@@ -3124,27 +3124,28 @@ function h:_buildHome(d)
         Parent = q
     })
     h:SetAttribute(p, true)
-    g(h)
+    g(h, UDim.new(0, 12))
     i(h)
 
     if backgroundAsset then
-        c("ImageLabel", {
+        local backgroundImage = c("ImageLabel", {
             Name = "GameBackground",
             Size = UDim2.fromScale(1, 1),
             BackgroundTransparency = 1,
             Image = backgroundAsset,
             ScaleType = Enum.ScaleType.Crop,
-            ImageTransparency = d.BackgroundTransparency or 0.12,
+            ImageTransparency = d.BackgroundTransparency or 0.08,
             ZIndex = 1,
             Parent = h
         })
+        g(backgroundImage, UDim.new(0, 12))
     end
 
     c(e, {
         Name = "BackgroundShade",
         Size = UDim2.fromScale(1, 1),
         BackgroundColor3 = Color3.fromRGB(8, 11, 16),
-        BackgroundTransparency = backgroundAsset and (d.OverlayTransparency or 0.3) or 0,
+        BackgroundTransparency = backgroundAsset and (d.OverlayTransparency or 0.58) or 0,
         BorderSizePixel = 0,
         ZIndex = 2,
         Parent = h
@@ -3185,8 +3186,73 @@ function h:_buildHome(d)
         i(online)
     end
 
-    f{Position = UDim2.fromOffset(92, 31), Size = UDim2.new(1, -110, 0, 18), Text = y, TextSize = 13, FontFace = j.Regular, TextColor3 = Color3.fromRGB(218, 224, 232), ZIndex = 4, Parent = h}
-    f{Position = UDim2.fromOffset(92, 51), Size = UDim2.new(1, -110, 0, 34), Text = J.DisplayName, TextSize = 22, FontFace = j.Bold, TextColor3 = Color3.fromRGB(255, 255, 255), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4, Parent = h}
+    f{
+        Position = UDim2.fromOffset(92, 34),
+        Size = UDim2.new(1, -145, 0, 16),
+        Text = y,
+        TextSize = 13,
+        FontFace = j.Regular,
+        TextColor3 = Color3.fromRGB(218, 224, 232),
+        ZIndex = 4,
+        Parent = h
+    }
+
+    local username = J.Name
+    local usernameRevealed = false
+
+    local usernameLabel = f{
+        Position = UDim2.fromOffset(92, 50),
+        Size = UDim2.new(1, -145, 0, 30),
+        Text = string.sub(username, 1, 2) .. string.rep("•", math.max(#username - 2, 0)),
+        TextSize = 22,
+        FontFace = j.Bold,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextTruncate = Enum.TextTruncate.AtEnd,
+        ZIndex = 4,
+        Parent = h
+    }
+
+    local eyeButton = c("ImageButton", {
+        Name = "UsernameVisibility",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -18, 0, 65),
+        Size = UDim2.fromOffset(26, 26),
+        BackgroundTransparency = 1,
+        AutoButtonColor = false,
+        ZIndex = 5,
+        Parent = h
+    })
+
+    local eyeIcon = c("ImageLabel", {
+        Name = "EyeIcon",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(18, 18),
+        BackgroundTransparency = 1,
+        ImageColor3 = Color3.fromRGB(235, 235, 235),
+        ScaleType = Enum.ScaleType.Fit,
+        ZIndex = 6,
+        Parent = eyeButton
+    })
+
+    local function updateUsernameVisibility()
+        if usernameRevealed then
+            usernameLabel.Text = username
+            u(eyeIcon, "eye-off")
+        else
+            usernameLabel.Text = string.sub(username, 1, 2)
+                .. string.rep("•", math.max(#username - 2, 0))
+            u(eyeIcon, "eye")
+        end
+    end
+
+    updateUsernameVisibility()
+
+    eyeButton.MouseButton1Click:Connect(function()
+        usernameRevealed = not usernameRevealed
+        updateUsernameVisibility()
+    end)
+
     local t = c(e, {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 3, Parent = q})
     c(n, {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), Parent = t})
     if d.Sections ~= false then
