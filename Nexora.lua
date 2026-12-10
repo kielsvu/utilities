@@ -2328,6 +2328,7 @@ function e.Window(ac, k)
     P.ImageTransparency = 1
     d.BodyStroke.Transparency = 1
     y.Visible = false
+    d:_enableDrag()
     d:_fitToScreen(true)
     table.insert(d._connections, s:GetPropertyChangedSignal(J):Connect(function()
         d:_fitToScreen()
@@ -3263,61 +3264,53 @@ function h:_buildHome(d)
         g:GetPropertyChangedSignal"AbsoluteSize":Connect(h)
         task.defer(h)
     end
-    local C = c(e, {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 2, Parent = t})
-    c("UIGridLayout", {CellSize = UDim2.new(.5, -4, 0, 112), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = C})
+    local performanceRow = c(e, {
+        Size = UDim2.new(1, 0, 0, 76),
+        BackgroundTransparency = 1,
+        LayoutOrder = 2,
+        Parent = t
+    })
+    local C = c(e, {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 3, Parent = t})
+    c("UIGridLayout", {CellSize = UDim2.new(.5, -4, 0, 62), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = C})
     local N = d.Stats or {"FPS", "Ping", w, "Game", "Region", "Time"}
     local D = {}
     for b, a in ipairs(N) do D[a] = true end
     local E = 0
 
-    local function createPerformanceGraph(label, iconName, maxValue, suffix)
-        E += 1
-
-        local card = c("Frame", {
-            Size = UDim2.new(.5, -4, 0, 112),
-            BackgroundColor3 = a.Surface2,
-            BorderSizePixel = 0,
-            LayoutOrder = E,
-            Parent = C
+    local function createPerformancePanel(parent, label, iconName, suffix, order)
+        local panel = c("Frame", {
+            Size = UDim2.new(.5, 0, 1, 0),
+            Position = UDim2.new(order == 1 and 0 or .5, 0, 0, 0),
+            BackgroundTransparency = 1,
+            LayoutOrder = order,
+            Parent = parent
         })
-        g(card)
-        i(card)
-        card:SetAttribute("NoDrag", true)
 
-        A(card, iconName, a.Muted, UDim2.new(0, 14, 0, 19))
+        A(panel, iconName, a.Muted, UDim2.new(0, 12, 0, 12))
         f{
-            Position = UDim2.fromOffset(36, 10),
-            Size = UDim2.new(1, -50, 0, 16),
+            Position = UDim2.fromOffset(32, 7),
+            Size = UDim2.new(0, 70, 0, 16),
             Text = label,
             TextSize = 12,
             TextColor3 = a.Muted,
-            Parent = card
+            Parent = panel
         }
 
         local valueLabel = f{
-            Position = UDim2.fromOffset(14, 29),
-            Size = UDim2.new(1, -28, 0, 22),
-            Text = "… " .. suffix,
-            TextSize = 17,
+            Position = UDim2.fromOffset(12, 31),
+            Size = UDim2.new(0, 58, 0, 24),
+            Text = "…",
+            TextSize = 19,
             FontFace = j.Bold,
-            Parent = card
-        }
-
-        local statsLabel = f{
-            Position = UDim2.fromOffset(14, 51),
-            Size = UDim2.new(1, -28, 0, 13),
-            Text = "MIN --   AVG --   MAX --",
-            TextSize = 9,
-            TextColor3 = a.Muted,
-            Parent = card
+            Parent = panel
         }
 
         local graph = c("Frame", {
-            Position = UDim2.new(0, 14, 0, 72),
-            Size = UDim2.new(1, -28, 0, 28),
+            Position = UDim2.new(0, 76, 0, 25),
+            Size = UDim2.new(1, -88, 0, 34),
             BackgroundTransparency = 1,
             ClipsDescendants = true,
-            Parent = card
+            Parent = panel
         })
 
         c("Frame", {
@@ -3344,7 +3337,7 @@ function h:_buildHome(d)
         })
 
         local bars, samples = {}, {}
-        local sampleCount = 48
+        local sampleCount = 32
 
         for index = 1, sampleCount do
             bars[index] = c("Frame", {
@@ -3368,33 +3361,21 @@ function h:_buildHome(d)
                 table.remove(samples, 1)
             end
 
-            local minimum, maximum, total = math.huge, 0, 0
+            local scale = 1
             for _, sample in ipairs(samples) do
-                minimum = math.min(minimum, sample)
-                maximum = math.max(maximum, sample)
-                total += sample
+                scale = math.max(scale, sample)
             end
 
-            local average = math.floor(total / #samples + .5)
-            statsLabel.Text = string.format(
-                "MIN %d   AVG %d   MAX %d",
-                minimum,
-                average,
-                maximum
-            )
-
-            local scale = math.max(maxValue, maximum, 1)
             local emptyBars = sampleCount - #samples
-
             for index, bar in ipairs(bars) do
                 local sample = samples[index - emptyBars]
                 if sample ~= nil then
-                    local height = math.max(sample / scale, .06)
+                    local height = math.max(sample / scale, .08)
                     b(bar, {
                         Size = UDim2.new(1 / sampleCount, -1, height, 0),
                         BackgroundColor3 = a.Accent,
                         BackgroundTransparency = index == sampleCount and 0 or .28
-                    }, .22, Enum.EasingStyle.Quint)
+                    }, .2, Enum.EasingStyle.Quint)
                 else
                     b(bar, {
                         Size = UDim2.new(1 / sampleCount, -1, 0, 0),
@@ -3407,14 +3388,41 @@ function h:_buildHome(d)
         return graphObject
     end
 
+    local performanceCard = c("Frame", {
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundColor3 = a.Surface2,
+        BorderSizePixel = 0,
+        Parent = performanceRow
+    })
+    g(performanceCard)
+    i(performanceCard)
+    performanceCard:SetAttribute("NoDrag", true)
+
+    local performanceDivider = c("Frame", {
+        AnchorPoint = Vector2.new(.5, .5),
+        Position = UDim2.new(.5, 0, .5, 0),
+        Size = UDim2.new(0, 1, 0, 42),
+        BackgroundColor3 = a.Stroke,
+        BorderSizePixel = 0,
+        Parent = performanceCard
+    })
+
     local function k(a, b, c)
         if not D[a] then return nil end
         E += 1
         return aK(C, E, b, c)
     end
 
-    local F = D.FPS and createPerformanceGraph("FPS", "activity", 60, "fps") or nil
-    local G = D.Ping and createPerformanceGraph("Ping", "wifi", 100, "ms") or nil
+    local F = D.FPS and createPerformancePanel(performanceCard, "FPS", "activity", "fps", 1) or nil
+    local G = D.Ping and createPerformancePanel(performanceCard, "Ping", "wifi", "ms", 2) or nil
+    if not F and not G then
+        performanceRow.Visible = false
+        performanceRow.Size = UDim2.new(1, 0, 0, 0)
+    elseif not F then
+        performanceDivider.Visible = false
+    elseif not G then
+        performanceDivider.Visible = false
+    end
     local H = k(w, "terminal", w)
     local A = k("Game", "gamepad-2", "Game")
     local B = k("Region", "globe", "Server region")
