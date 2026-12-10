@@ -3264,18 +3264,157 @@ function h:_buildHome(d)
         task.defer(h)
     end
     local C = c(e, {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 2, Parent = t})
-    c("UIGridLayout", {CellSize = UDim2.new(.5, -4, 0, 62), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = C})
+    c("UIGridLayout", {CellSize = UDim2.new(.5, -4, 0, 112), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = C})
     local N = d.Stats or {"FPS", "Ping", w, "Game", "Region", "Time"}
     local D = {}
     for b, a in ipairs(N) do D[a] = true end
     local E = 0
+
+    local function createPerformanceGraph(label, iconName, maxValue, suffix)
+        E += 1
+
+        local card = c("Frame", {
+            Size = UDim2.new(.5, -4, 0, 112),
+            BackgroundColor3 = a.Surface2,
+            BorderSizePixel = 0,
+            LayoutOrder = E,
+            Parent = C
+        })
+        g(card)
+        i(card)
+        card:SetAttribute("NoDrag", true)
+
+        A(card, iconName, a.Muted, UDim2.new(0, 14, 0, 19))
+        f{
+            Position = UDim2.fromOffset(36, 10),
+            Size = UDim2.new(1, -50, 0, 16),
+            Text = label,
+            TextSize = 12,
+            TextColor3 = a.Muted,
+            Parent = card
+        }
+
+        local valueLabel = f{
+            Position = UDim2.fromOffset(14, 29),
+            Size = UDim2.new(1, -28, 0, 22),
+            Text = "… " .. suffix,
+            TextSize = 17,
+            FontFace = j.Bold,
+            Parent = card
+        }
+
+        local statsLabel = f{
+            Position = UDim2.fromOffset(14, 51),
+            Size = UDim2.new(1, -28, 0, 13),
+            Text = "MIN --   AVG --   MAX --",
+            TextSize = 9,
+            TextColor3 = a.Muted,
+            Parent = card
+        }
+
+        local graph = c("Frame", {
+            Position = UDim2.new(0, 14, 0, 72),
+            Size = UDim2.new(1, -28, 0, 28),
+            BackgroundTransparency = 1,
+            ClipsDescendants = true,
+            Parent = card
+        })
+
+        c("Frame", {
+            AnchorPoint = Vector2.new(0, 1),
+            Position = UDim2.new(0, 0, 1, 0),
+            Size = UDim2.new(1, 0, 0, 1),
+            BackgroundColor3 = a.Stroke,
+            BorderSizePixel = 0,
+            Parent = graph
+        })
+
+        local barsHolder = c("Frame", {
+            Size = UDim2.new(1, 0, 1, -1),
+            BackgroundTransparency = 1,
+            Parent = graph
+        })
+
+        c("UIListLayout", {
+            FillDirection = Enum.FillDirection.Horizontal,
+            VerticalAlignment = Enum.VerticalAlignment.Bottom,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+            Padding = UDim.new(0, 1),
+            Parent = barsHolder
+        })
+
+        local bars, samples = {}, {}
+        local sampleCount = 48
+
+        for index = 1, sampleCount do
+            bars[index] = c("Frame", {
+                Size = UDim2.new(1 / sampleCount, -1, 0, 0),
+                BackgroundColor3 = a.Accent,
+                BackgroundTransparency = .25,
+                BorderSizePixel = 0,
+                LayoutOrder = index,
+                Parent = barsHolder
+            })
+        end
+
+        local graphObject = {}
+
+        function graphObject:Set(rawValue)
+            local value = math.max(0, math.floor(tonumber(rawValue) or 0))
+            valueLabel.Text = tostring(value) .. " " .. suffix
+
+            table.insert(samples, value)
+            if #samples > sampleCount then
+                table.remove(samples, 1)
+            end
+
+            local minimum, maximum, total = math.huge, 0, 0
+            for _, sample in ipairs(samples) do
+                minimum = math.min(minimum, sample)
+                maximum = math.max(maximum, sample)
+                total += sample
+            end
+
+            local average = math.floor(total / #samples + .5)
+            statsLabel.Text = string.format(
+                "MIN %d   AVG %d   MAX %d",
+                minimum,
+                average,
+                maximum
+            )
+
+            local scale = math.max(maxValue, maximum, 1)
+            local emptyBars = sampleCount - #samples
+
+            for index, bar in ipairs(bars) do
+                local sample = samples[index - emptyBars]
+                if sample ~= nil then
+                    local height = math.max(sample / scale, .06)
+                    b(bar, {
+                        Size = UDim2.new(1 / sampleCount, -1, height, 0),
+                        BackgroundColor3 = a.Accent,
+                        BackgroundTransparency = index == sampleCount and 0 or .28
+                    }, .22, Enum.EasingStyle.Quint)
+                else
+                    b(bar, {
+                        Size = UDim2.new(1 / sampleCount, -1, 0, 0),
+                        BackgroundTransparency = 1
+                    }, .12)
+                end
+            end
+        end
+
+        return graphObject
+    end
+
     local function k(a, b, c)
         if not D[a] then return nil end
         E += 1
         return aK(C, E, b, c)
     end
-    local F = k("FPS", "activity", "FPS")
-    local G = k("Ping", "wifi", "Ping")
+
+    local F = D.FPS and createPerformanceGraph("FPS", "activity", 60, "fps") or nil
+    local G = D.Ping and createPerformanceGraph("Ping", "wifi", 100, "ms") or nil
     local H = k(w, "terminal", w)
     local A = k("Game", "gamepad-2", "Game")
     local B = k("Region", "globe", "Server region")
@@ -3301,11 +3440,11 @@ function h:_buildHome(d)
                 task.wait(1)
                 continue
             end
-            if F then F.Text = tostring(v) end
+            if F then F:Set(v) end
             v = 0
             if G then
                 local a, b = pcall(function() return math.floor(J:GetNetworkPing() * 1e3) end)
-                G.Text = (a and b or 0) .. " ms"
+                G:Set(a and b or 0)
             end
             if K then K.Text = os.date(d.TimeFormat or "%H:%M") end
             if L then L.Text = #I:GetPlayers() .. " / " .. I.MaxPlayers end
