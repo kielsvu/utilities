@@ -2223,6 +2223,7 @@ function e.Window(ac, k)
         Position = UDim2.new(0, 22, 1, -36),
         Size = UDim2.new(1, -44, 0, 22),
         BackgroundTransparency = 1,
+        Visible = false,
         Parent = D
     })
     local x = c(q, {
