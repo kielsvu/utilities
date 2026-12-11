@@ -3144,7 +3144,7 @@ function h:_buildHome(d)
         Name = "BackgroundShade",
         Size = UDim2.fromScale(1, 1),
         BackgroundColor3 = Color3.fromRGB(8, 11, 16),
-        BackgroundTransparency = backgroundAsset and (d.OverlayTransparency or 0.82) or 0,
+        BackgroundTransparency = backgroundAsset and 0.76 or 0,
         BorderSizePixel = 0,
         ZIndex = 2,
         Parent = h
