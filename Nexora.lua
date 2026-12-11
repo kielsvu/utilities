@@ -3202,7 +3202,7 @@ function h:_buildHome(d)
         Position = UDim2.fromOffset(92, 50),
         Size = UDim2.new(1, -110, 0, 30),
         Text = username,
-        TextSize = 16,
+        TextSize = 18,
         FontFace = j.Bold,
         TextColor3 = Color3.fromRGB(255, 255, 255),
         TextTruncate = Enum.TextTruncate.AtEnd,
