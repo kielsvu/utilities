@@ -97,6 +97,20 @@ return {
         Glow = Color3.fromRGB(220, 220, 220),
     },
 
+    Titanium = {
+        Background = Color3.fromRGB(17, 19, 22),
+        Surface = Color3.fromRGB(25, 28, 32),
+        Surface2 = Color3.fromRGB(34, 38, 43),
+        Surface3 = Color3.fromRGB(48, 53, 59),
+        Stroke = Color3.fromRGB(55, 61, 68),
+        StrokeHover = Color3.fromRGB(130, 140, 150),
+        Accent = Color3.fromRGB(168, 176, 184),
+        AccentDark = Color3.fromRGB(20, 22, 25),
+        Text = Color3.fromRGB(240, 242, 244),
+        Muted = Color3.fromRGB(140, 148, 156),
+        Glow = Color3.fromRGB(205, 212, 220),
+    },
+
     RoseGold = {
         Background = Color3.fromRGB(23, 16, 15),
         Surface = Color3.fromRGB(36, 25, 22),
