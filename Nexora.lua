@@ -2082,7 +2082,7 @@ function e.Window(ac, k)
     local H, q, I, M, J, B = "NexoraUI", "Frame", "CanvasGroup", "UIListLayout", "AbsoluteSize", "table"
     k = n(k, {Name = "Title", LoadingSubtitle = "Subtitle", ToggleUIKeybind = "Keybind"})
     if k.Theme ~= nil then e:SetTheme(k.Theme) end
-    local V = k.Size or UDim2.fromOffset(640, 480)
+    local V = UDim2.fromOffset(700, 370)
     local N = F(k.Keybind) or Enum.KeyCode.LeftShift
     local d = setmetatable({
         Tabs = {},
