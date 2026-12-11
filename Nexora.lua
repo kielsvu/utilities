@@ -3144,7 +3144,7 @@ function h:_buildHome(d)
         Name = "BackgroundShade",
         Size = UDim2.fromScale(1, 1),
         BackgroundColor3 = Color3.fromRGB(8, 11, 16),
-        BackgroundTransparency = backgroundAsset and (d.OverlayTransparency or 0.58) or 0,
+        BackgroundTransparency = backgroundAsset and (d.OverlayTransparency or 0.82) or 0,
         BorderSizePixel = 0,
         ZIndex = 2,
         Parent = h
@@ -3210,6 +3210,27 @@ function h:_buildHome(d)
         ZIndex = 4,
         Parent = h
     }
+
+    local gameNameLabel = f{
+        AnchorPoint = Vector2.new(1, 1),
+        Position = UDim2.new(1, -18, 1, -12),
+        Size = UDim2.new(0, 220, 0, 16),
+        Text = "Loading game...",
+        TextSize = 11,
+        FontFace = j.Medium or j.Regular,
+        TextColor3 = Color3.fromRGB(218, 224, 232),
+        TextTruncate = Enum.TextTruncate.AtEnd,
+        TextXAlignment = Enum.TextXAlignment.Right,
+        ZIndex = 4,
+        Parent = h
+    }
+
+    task.spawn(function()
+        local gameName = ay()
+        if gameNameLabel and gameNameLabel.Parent then
+            gameNameLabel.Text = gameName
+        end
+    end)
 
     local eyeButton = c("ImageButton", {
         Name = "UsernameVisibility",
