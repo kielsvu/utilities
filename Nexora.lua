@@ -2761,7 +2761,7 @@ function h:_createOpenButton(k)
         ZIndex = 31,
         Parent = b
     })
-    u(m, k.Icon or v.Logo)
+    u(m, "lucide:code")
     f{Position = UDim2.fromOffset(23, 0), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = k.Title or "Nexora", TextSize = 11, TextTruncate = Enum.TextTruncate.None, ZIndex = 31, Parent = b}
     self.OpenButton = b
     local e, h = false, false
