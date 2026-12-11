@@ -697,40 +697,12 @@ function k:_nextOrder()
     return self._order
 end
 
-function k:Section(b)
-    if type(b) == "table" then b = b.Name or b.Title or "" end
-    local d = c("Frame", {
-        Size = UDim2.new(1, 0, 0, 28),
-        BackgroundTransparency = 1,
-        LayoutOrder = self:_nextOrder(),
-        Parent = self.List
-    })
-    local e = f{
-        Position = UDim2.fromOffset(2, 8),
-        Size = UDim2.new(0, 0, 0, 16),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = string.upper(b),
-        TextSize = 12,
-        TextColor3 = a.Muted,
-        TextTruncate = Enum.TextTruncate.None,
-        Parent = d
-    }
-    local h = c("Frame", {
-        AnchorPoint = Vector2.new(1, .5),
-        Position = UDim2.new(1, 0, 0, 16),
-        Size = UDim2.new(1, -12, 0, 1),
-        BackgroundColor3 = a.Stroke,
-        BorderSizePixel = 0,
-        Parent = d
-    })
-    local i = self.Window
-    local function g()
-        h.Size = UDim2.new(1, -(e.AbsoluteSize.X / i.Scale.Scale + 14), 0, 1)
-    end
-    e:GetPropertyChangedSignal"AbsoluteSize":Connect(g)
-    task.defer(g)
+function k:Section()
+    -- Headings are not drawn. The frame is hidden and never parented, so the
+    -- returned handle still works and the layout gets no empty gap.
+    local d = c("Frame", {Visible = false})
     return q(self, {}, {
-        Set = function(b, a) e.Text = string.upper(a) end
+        Set = function() end
     }, d, "Section")
 end
 
@@ -3258,16 +3230,6 @@ function h:_buildHome(d)
 
     local t = c(e, {Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 3, Parent = q})
     c(n, {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), Parent = t})
-    if d.Sections ~= false then
-        local b = c(e, {Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1, LayoutOrder = 1, Parent = t})
-        local g = f{Position = UDim2.fromOffset(2, 6), Size = UDim2.new(0, 0, 0, 16), AutomaticSize = Enum.AutomaticSize.X, Text = string.upper(d.SectionName or "System info"), TextSize = 12, TextColor3 = a.Muted, TextTruncate = Enum.TextTruncate.None, Parent = b}
-        local i = c(e, {AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, 0, 0, 14), Size = UDim2.new(1, -12, 0, 1), BackgroundColor3 = a.Stroke, BorderSizePixel = 0, Parent = b})
-        local function h()
-            i.Size = UDim2.new(1, -(g.AbsoluteSize.X / self.Scale.Scale + 14), 0, 1)
-        end
-        g:GetPropertyChangedSignal"AbsoluteSize":Connect(h)
-        task.defer(h)
-    end
     local performanceRow = c(e, {
         Size = UDim2.new(1, 0, 0, 76),
         BackgroundTransparency = 1,
