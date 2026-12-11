@@ -131,5 +131,5 @@ return {
         Error = Color3.fromRGB(240, 120, 120),
     },
 
-    DefaultTheme = "Rose",
+    DefaultTheme = "Noir",
 }
