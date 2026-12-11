@@ -1,5 +1,5 @@
 return {
-    Default = "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/assets/Baseplate.png",
+    Default = "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/assets/Nexora.jpg",
 
     Games = {
         -- [PlaceId] = "https://raw.githubusercontent.com/username/repo/refs/heads/main/assets/game.png",
