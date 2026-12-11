@@ -3227,7 +3227,7 @@ function h:_buildHome(d)
         Size = UDim2.new(1, -110, 0, 30),
         Text = username,
         TextSize = 20,
-        Font = Enum.Font.Arimo,
+        Font = Enum.Font.FredokaOne,
         TextColor3 = Color3.fromRGB(255, 255, 255),
         TextTruncate = Enum.TextTruncate.AtEnd,
         ZIndex = 4,
