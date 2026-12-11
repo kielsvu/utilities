@@ -3197,13 +3197,11 @@ function h:_buildHome(d)
     }
 
     local username = J.Name
-    local usernameRevealed = false
-    local usernameAnimationId = 0
 
     local usernameLabel = f{
         Position = UDim2.fromOffset(92, 50),
-        Size = UDim2.new(1, -145, 0, 30),
-        Text = string.sub(username, 1, 2) .. string.rep("•", math.max(#username - 2, 0)),
+        Size = UDim2.new(1, -110, 0, 30),
+        Text = username,
         TextSize = 22,
         FontFace = j.Bold,
         TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -3211,89 +3209,6 @@ function h:_buildHome(d)
         ZIndex = 4,
         Parent = h
     }
-
-    local eyeButton = c("ImageButton", {
-        Name = "UsernameVisibility",
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.fromOffset(92, 65),
-        Size = UDim2.fromOffset(24, 24),
-        BackgroundTransparency = 1,
-        AutoButtonColor = false,
-        ZIndex = 5,
-        Parent = h
-    })
-
-    local eyeIcon = c("ImageLabel", {
-        Name = "EyeIcon",
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(18, 18),
-        BackgroundTransparency = 1,
-        ImageColor3 = Color3.fromRGB(235, 235, 235),
-        ScaleType = Enum.ScaleType.Fit,
-        ZIndex = 6,
-        Parent = eyeButton
-    })
-
-    local function positionUsernameEye()
-        if not usernameLabel.Parent or not eyeButton.Parent then return end
-
-        local textWidth = math.min(
-            usernameLabel.TextBounds.X,
-            math.max(usernameLabel.AbsoluteSize.X - 2, 0)
-        )
-
-        eyeButton.Position = UDim2.fromOffset(92 + textWidth + 7, 65)
-    end
-
-    local function updateUsernameVisibility()
-        usernameAnimationId += 1
-        local animationId = usernameAnimationId
-
-        b(usernameLabel, {
-            TextTransparency = 1
-        }, 0.13, Enum.EasingStyle.Quad)
-
-        b(eyeIcon, {
-            ImageTransparency = 1
-        }, 0.11, Enum.EasingStyle.Quad)
-
-        task.delay(0.13, function()
-            if animationId ~= usernameAnimationId then return end
-            if not usernameLabel.Parent or not eyeIcon.Parent then return end
-
-            if usernameRevealed then
-                usernameLabel.Text = username
-                u(eyeIcon, "eye-off")
-            else
-                usernameLabel.Text = string.sub(username, 1, 2)
-                    .. string.rep("•", math.max(#username - 2, 0))
-                u(eyeIcon, "eye")
-            end
-
-            task.defer(positionUsernameEye)
-
-            b(usernameLabel, {
-                TextTransparency = 0
-            }, 0.22, Enum.EasingStyle.Quint)
-
-            b(eyeIcon, {
-                ImageTransparency = 0
-            }, 0.20, Enum.EasingStyle.Quint)
-        end)
-    end
-
-    u(eyeIcon, "eye")
-    task.defer(positionUsernameEye)
-
-    usernameLabel:GetPropertyChangedSignal("Text"):Connect(function()
-        task.defer(positionUsernameEye)
-    end)
-
-    eyeButton.MouseButton1Click:Connect(function()
-        usernameRevealed = not usernameRevealed
-        updateUsernameVisibility()
-    end)
 
     local gameNameLabel = f{
         AnchorPoint = Vector2.new(1, 1),
