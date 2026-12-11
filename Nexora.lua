@@ -3068,8 +3068,32 @@ function h:_buildHome(d)
         y = "Good " .. b .. "."
     end
     local backgroundAsset
-    local backgroundUrl = d.BackgroundUrl or "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/assets/Baseplate.png"
-    local backgroundPath = "NexoraHub/Assets/GameBackground.png"
+    local backgroundConfigUrl = "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/Config/GameBackgrounds.lua"
+    local backgroundConfig = {}
+
+    local configOk, configResult = pcall(function()
+        local source = game:HttpGet(backgroundConfigUrl)
+        local chunk, compileError = loadstring(source)
+        assert(type(chunk) == "function", compileError or "background config could not be compiled")
+        return chunk()
+    end)
+
+    if configOk and type(configResult) == "table" then
+        backgroundConfig = configResult
+    elseif not configOk then
+        warn("[Nexora] background config load failed: " .. tostring(configResult))
+    end
+
+    local placeId = game.PlaceId
+    local gameId = game.GameId
+    local gameBackgrounds = type(backgroundConfig.Games) == "table" and backgroundConfig.Games or {}
+    local backgroundUrl = gameBackgrounds[placeId]
+        or gameBackgrounds[gameId]
+        or backgroundConfig.Default
+        or d.BackgroundUrl
+        or "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/assets/Baseplate.png"
+
+    local backgroundPath = "NexoraHub/Assets/GameBackground_" .. tostring(placeId) .. ".png"
     local canUseFiles = type(writefile) == "function"
         and type(isfile) == "function"
         and type(getcustomasset) == "function"
@@ -3086,7 +3110,7 @@ function h:_buildHome(d)
         end)
 
         if folderOk then
-            if not isfile(backgroundPath) and type(backgroundUrl) == "string" and backgroundUrl ~= "" then
+            if type(backgroundUrl) == "string" and backgroundUrl ~= "" then
                 local downloaded, downloadError = pcall(function()
                     local imageData = game:HttpGet(backgroundUrl)
                     assert(type(imageData) == "string" and #imageData > 0, "empty background response")
@@ -3111,7 +3135,7 @@ function h:_buildHome(d)
     end
 
     if not backgroundAsset and (type(backgroundUrl) ~= "string" or backgroundUrl == "") then
-        warn("[Nexora] set Home.BackgroundUrl to a GitHub raw image URL to enable the game background")
+        warn("[Nexora] add a game image to Config/GameBackgrounds.lua or set Home.BackgroundUrl")
     end
 
     local h = c(e, {
