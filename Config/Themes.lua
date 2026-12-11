@@ -97,6 +97,20 @@ return {
         Glow = Color3.fromRGB(220, 220, 220),
     },
 
+    RoseGold = {
+        Background = Color3.fromRGB(23, 16, 15),
+        Surface = Color3.fromRGB(36, 25, 22),
+        Surface2 = Color3.fromRGB(48, 33, 29),
+        Surface3 = Color3.fromRGB(64, 44, 38),
+        Stroke = Color3.fromRGB(75, 49, 42),
+        StrokeHover = Color3.fromRGB(165, 105, 88),
+        Accent = Color3.fromRGB(217, 165, 143),
+        AccentDark = Color3.fromRGB(35, 20, 17),
+        Text = Color3.fromRGB(245, 230, 220),
+        Muted = Color3.fromRGB(170, 135, 122),
+        Glow = Color3.fromRGB(235, 195, 175),
+    },
+
     Shared = {
         Warning = Color3.fromRGB(240, 176, 108),
         Success = Color3.fromRGB(150, 220, 170),
