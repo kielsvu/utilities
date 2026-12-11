@@ -73,60 +73,83 @@ local K = {
 
 local function d(a, b, c) return Color3.fromRGB(a, b, c) end
 
-local ap = {
-    Warning = d(240, 176, 108),
-    Success = d(150, 220, 170),
-    Error = d(240, 120, 120)
-}
+local ThemesUrl = "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/Config/Themes.lua"
 
-local function x(a)
-    for b, c in pairs(ap) do
-        if a[b] == nil then a[b] = c end
+-- Returns every complete theme in the external file, plus its DefaultTheme.
+local function loadThemes()
+    local themes = {}
+    local ok, config = pcall(function()
+        local source = game:HttpGet(ThemesUrl)
+        local chunk, compileError = loadstring(source)
+        assert(type(chunk) == "function", compileError or "theme file could not be compiled")
+        local result = chunk()
+        assert(type(result) == "table", "theme file did not return a table")
+        return result
+    end)
+    if not ok then
+        warn("[Nexora] could not load Config/Themes.lua: " .. tostring(config))
+        return themes
     end
-    return a
+
+    local shared = type(config.Shared) == "table" and config.Shared or {}
+    for name, colors in pairs(config) do
+        if type(name) == "string" and name ~= "Shared" and name ~= "DefaultTheme" then
+            if type(colors) ~= "table" then
+                warn("[Nexora] theme skipped, not a table: " .. name)
+            else
+                local theme, missing = {}, {}
+                for _, key in ipairs(K) do
+                    local color = colors[key]
+                    if color == nil then color = shared[key] end
+                    if typeof(color) == "Color3" then
+                        theme[key] = color
+                    else
+                        table.insert(missing, key)
+                    end
+                end
+                if #missing == 0 then
+                    themes[name] = theme
+                else
+                    warn("[Nexora] theme skipped: " .. name .. " is missing " .. table.concat(missing, ", "))
+                end
+            end
+        end
+    end
+    return themes, config.DefaultTheme
 end
 
-e.Themes = {
-    Default = x{
-        Background = d(20, 16, 20), Surface = d(24, 19, 24), Surface2 = d(28, 22, 28),
-        Surface3 = d(42, 36, 43), Stroke = d(40, 32, 41), StrokeHover = d(88, 70, 90),
-        Accent = d(235, 199, 246), AccentDark = d(24, 18, 26), Text = d(233, 229, 234),
-        Muted = d(138, 127, 139), Glow = d(226, 218, 230)
-    },
-    Midnight = x{
-        Background = d(14, 16, 22), Surface = d(18, 21, 28), Surface2 = d(22, 25, 34),
-        Surface3 = d(36, 41, 54), Stroke = d(32, 36, 48), StrokeHover = d(70, 80, 104),
-        Accent = d(150, 180, 255), AccentDark = d(12, 16, 28), Text = d(226, 230, 240),
-        Muted = d(122, 131, 153), Glow = d(210, 220, 240)
-    },
-    Moss = x{
-        Background = d(15, 18, 15), Surface = d(19, 23, 19), Surface2 = d(23, 28, 23),
-        Surface3 = d(37, 44, 37), Stroke = d(33, 40, 33), StrokeHover = d(72, 88, 72),
-        Accent = d(176, 222, 170), AccentDark = d(14, 22, 14), Text = d(228, 234, 227),
-        Muted = d(121, 136, 119), Glow = d(214, 230, 212)
-    },
-    Ember = x{
-        Background = d(20, 16, 13), Surface = d(25, 20, 16), Surface2 = d(30, 24, 19),
-        Surface3 = d(46, 37, 30), Stroke = d(42, 34, 27), StrokeHover = d(96, 76, 58),
-        Accent = d(255, 190, 140), AccentDark = d(28, 18, 10), Text = d(240, 232, 226),
-        Muted = d(146, 129, 113), Glow = d(240, 222, 208)
-    },
-    Rose = x{
-        Background = d(21, 14, 17), Surface = d(26, 18, 21), Surface2 = d(31, 21, 25),
-        Surface3 = d(48, 34, 40), Stroke = d(44, 30, 36), StrokeHover = d(100, 66, 80),
-        Accent = d(255, 170, 195), AccentDark = d(30, 12, 18), Text = d(240, 228, 232),
-        Muted = d(149, 124, 133), Glow = d(240, 214, 222)
-    },
-    Mono = x{
-        Background = d(16, 16, 17), Surface = d(20, 20, 21), Surface2 = d(24, 24, 26),
-        Surface3 = d(40, 40, 43), Stroke = d(36, 36, 39), StrokeHover = d(80, 80, 86),
-        Accent = d(230, 230, 235), AccentDark = d(18, 18, 20), Text = d(232, 232, 236),
-        Muted = d(130, 130, 136), Glow = d(220, 220, 226)
-    }
-}
+local function pickTheme(themes, preferred)
+    if type(preferred) == "string" then
+        if themes[preferred] then return preferred end
+        warn("[Nexora] DefaultTheme is not a valid theme: " .. preferred)
+    end
+    if themes.Rose then return "Rose" end
+    if themes.Default then return "Default" end
+    local names = {}
+    for name in pairs(themes) do table.insert(names, name) end
+    table.sort(names)
+    return names[1]
+end
 
-e.Theme = table.clone(e.Themes.Rose)
-e.ThemeName = "Rose"
+local loadedThemes, preferredTheme = loadThemes()
+local activeTheme = pickTheme(loadedThemes, preferredTheme)
+
+e.Themes = loadedThemes
+e.ThemeName = activeTheme
+
+if activeTheme then
+    e.Theme = table.clone(e.Themes[activeTheme])
+else
+    warn("[Nexora] NO THEMES LOADED. Using a plain black and white display until Config/Themes.lua is fixed")
+    -- Not a theme. Only keeps the interface readable so scripts do not crash.
+    local black, gray, white = Color3.new(0, 0, 0), Color3.new(.5, .5, .5), Color3.new(1, 1, 1)
+    e.Theme = {
+        Background = black, Surface = black, Surface2 = black, Surface3 = gray,
+        Stroke = gray, StrokeHover = white, Accent = white, AccentDark = black,
+        Text = white, Muted = gray, Glow = white,
+        Warning = white, Success = white, Error = white
+    }
+end
 
 e.Assets = {
     Shadow = "rbxassetid://6014261993",
@@ -2313,6 +2336,11 @@ function e.Window(ac, k)
     d._introDone = false
     table.insert(e.Windows, d)
     if k.Home then d:_buildHome(type(k.Home) == B and k.Home or {}) end
+    if next(e.Themes) == nil then
+        task.defer(function()
+            d:Notify{Title = "Themes unavailable", Content = "Config/Themes.lua could not be used. Check the console for details.", Type = "Warning", Duration = 8}
+        end)
+    end
     local r = k.Loading
     if type(r) == B then
         k.LoadingDuration = r.Duration or k.LoadingDuration
@@ -2373,7 +2401,7 @@ local function ak(a)
         if not b then warn("[Nexora] unknown theme: " .. a); return nil end
         return table.clone(b), a
     elseif type(a) == "table" then
-        local c = e.Themes[a.Base or "Default"] or e.Themes.Default
+        local c = e.Themes[a.Base or "Default"] or e.Themes.Default or e.Theme
         local b = table.clone(c)
         for d, c in ipairs(K) do if typeof(a[c]) == "Color3" then b[c] = a[c] end end
         return b, a.Name or "Custom"
@@ -2386,7 +2414,7 @@ function e:GetThemes()
     local a = {}
     for b in pairs(e.Themes) do if b ~= "Default" then table.insert(a, b) end end
     table.sort(a)
-    table.insert(a, 1, "Default")
+    if e.Themes.Default then table.insert(a, 1, "Default") end
     return a
 end
 
