@@ -83,6 +83,20 @@ return {
         Glow = Color3.fromRGB(220, 220, 226),
     },
 
+    Noir = {
+        Background = Color3.fromRGB(5, 5, 5),
+        Surface = Color3.fromRGB(12, 12, 12),
+        Surface2 = Color3.fromRGB(20, 20, 20),
+        Surface3 = Color3.fromRGB(30, 30, 30),
+        Stroke = Color3.fromRGB(38, 38, 38),
+        StrokeHover = Color3.fromRGB(90, 90, 90),
+        Accent = Color3.fromRGB(255, 255, 255),
+        AccentDark = Color3.fromRGB(10, 10, 10),
+        Text = Color3.fromRGB(255, 255, 255),
+        Muted = Color3.fromRGB(150, 150, 150),
+        Glow = Color3.fromRGB(220, 220, 220),
+    },
+
     Shared = {
         Warning = Color3.fromRGB(240, 176, 108),
         Success = Color3.fromRGB(150, 220, 170),
