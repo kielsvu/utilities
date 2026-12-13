@@ -3111,18 +3111,25 @@ function h:_buildHome(d)
         end)
 
         if folderOk then
-            if type(backgroundUrl) == "string" and backgroundUrl ~= "" then
+            local checked, cached = pcall(isfile, backgroundPath)
+            if not checked then
+                warn("[Nexora] could not check game background cache: " .. tostring(cached))
+            end
+
+            if not (checked and cached) and type(backgroundUrl) == "string" and backgroundUrl ~= "" then
                 local downloaded, downloadError = pcall(function()
                     local imageData = game:HttpGet(backgroundUrl)
                     assert(type(imageData) == "string" and #imageData > 0, "empty background response")
                     writefile(backgroundPath, imageData)
                 end)
-                if not downloaded then
+                if downloaded then
+                    cached = true
+                else
                     warn("[Nexora] background download failed: " .. tostring(downloadError))
                 end
             end
 
-            if isfile(backgroundPath) then
+            if cached == true then
                 local assetOk, asset = pcall(getcustomasset, backgroundPath)
                 if assetOk then
                     backgroundAsset = asset
