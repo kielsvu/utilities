@@ -3679,7 +3679,7 @@ function NexoraUi:CreateWindow(cfg)
 		ZIndex = 4,
 		Parent = tabScroll,
 	})
-	List(tabHolder, 4)
+	List(tabHolder, W.CompactNav and 2 or 4)
 	W.UIElements.TabHolder = tabHolder
 
 	local P = { Top = 0, Bottom = 0 }
@@ -3724,10 +3724,13 @@ function NexoraUi:CreateWindow(cfg)
 
 	local showTitle = cfg.ShowTabTitle ~= false
 	local headerH = showTitle and (W.CompactNav and 32 or 40) or 0
+	local compactContent = W.CompactNav and cfg.ShowTabTitle == false
+	local contentTop = compactContent and 0 or (TOPBAR - 4)
+	local contentBottom = compactContent and 8 or (TOPBAR + 6)
 	local content = Create("Frame", {
 		Name = "Content",
-		Position = UDim2.new(0, sideW + (W.CompactNav and 10 or 20), 0, TOPBAR - 4),
-		Size = UDim2.new(1, -(sideW + (W.CompactNav and 18 or 26)), 1, -(TOPBAR + 6)),
+		Position = UDim2.new(0, sideW + (W.CompactNav and 10 or 20), 0, contentTop),
+		Size = UDim2.new(1, -(sideW + (W.CompactNav and 18 or 26)), 1, -contentBottom),
 		BackgroundTransparency = 1,
 		ZIndex = 3,
 		Parent = canvas,
@@ -4299,7 +4302,7 @@ function NexoraUi:CreateWindow(cfg)
 
 		local btn = Create("Frame", {
 			Name = "Tab",
-			Size = UDim2.new(1, 0, 0, W.CompactNav and 38 or 36),
+			Size = UDim2.new(1, 0, 0, W.CompactNav and 30 or 36),
 			BackgroundTransparency = 1,
 			LayoutOrder = NextSideOrder(),
 			ZIndex = 4,
