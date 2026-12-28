@@ -1,4 +1,3 @@
--- Nexora UI V2.3.1 | Loads the theme, core services, and components before Library.lua.
 local repo = "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/Nexora/"
 local environment = (getgenv and getgenv()) or _G
 
@@ -17,26 +16,24 @@ environment.__NEXORA_CORE = loadModuleSet("Core", { 'Animation', 'Connections', 
 environment.__NEXORA_COMPONENTS = loadModuleSet("Components", { 'Basic', 'Button', 'Toggle', 'Slider', 'NumberInput', 'Dropdown', 'Textbox', 'Keybind', 'ColorPicker', 'RangeSlider', 'MultiSelect', 'Progress', 'Image', 'Tabs', 'ConfigManager' })
 local ui = assert(loadstring(game:HttpGet(repo .. "Library.lua")))()
 
--- Edit this list to match the names you support.
 local supportedExecutors = {
     "Roblox Studio",
     -- "Your client name",
 }
--- LOADING SCREEN  |  Edit this block. Enabled=false hides the screen and skips display delays.
+
 local loading = {
     Enabled = false,
     Title = "Nexora Studio",
     Subtitle = "by Peliy11",
-    GameName = game.Name=="Game" and "Roblox" or game.Name, -- set your game title here
-    PlaceId = game.PlaceId, -- 0 for an unpublished place
+    GameName = game.Name=="Game" and "Roblox" or game.Name,
+    PlaceId = game.PlaceId,
     ShowPlaceId = true,
-    -- Details = "Any custom line of text", -- replaces game and ID
     Icon = "nexora",
     Cover = "theme",
     ShowSidebar = true,
     SidebarTitle = "Startup steps",
     FinishedText = "Ready",
-    StepTime = .8, -- minimum seconds per visible step
+    StepTime = .8,
     Steps = {
         {Title="Prepare interface", Run=function()
             if not game:IsLoaded() then game.Loaded:Wait() end
@@ -56,7 +53,6 @@ local window=ui:CreateWindow({
     Theme="Lunar", Glass=true, Size=Vector2.new(900,548), TabWidth=192, SearchWidth=211, Stars=false,
     MobileButton=game:GetService("UserInputService").TouchEnabled,
 })
--- Add your tabs here. The library creates none by default.
 local home = window:AddTab("Home", "layout-dashboard")
 window:AddCategory("Customization")
 local style=window:AddTab("Appearance","palette")
