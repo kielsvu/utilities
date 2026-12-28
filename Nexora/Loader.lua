@@ -1,5 +1,5 @@
 -- Nexora UI V2.3.1 | Loads the theme, core services, and components before Library.lua.
-local repo = "https://raw.githubusercontent.com/Peliy11/Nexora-Ui-Lib/main/legacy/v2/"
+local repo = "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/Nexora/"
 local environment = (getgenv and getgenv()) or _G
 
 local function loadModuleSet(folder, names)
