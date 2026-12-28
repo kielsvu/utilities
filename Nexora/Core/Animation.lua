@@ -1,4 +1,3 @@
--- Central tween creation so reduced-motion behavior stays consistent.
 return function(TweenService, Library)
     return function(object, properties, duration)
         local info = TweenInfo.new(
