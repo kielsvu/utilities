@@ -1,4 +1,3 @@
--- Nexora UI V2 theme definitions. Keep palette data separate from the UI implementation.
 local function C(r, g, b)
     return Color3.fromRGB(r, g, b)
 end
