@@ -1,4 +1,3 @@
--- Handles HTTP image downloads and executor-local caching.
 return function(resolveIcon)
 local IMAGE_FOLDER = "Nexora Hub/assets"
 
