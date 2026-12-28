@@ -1,4 +1,3 @@
--- Tracks shared signal connections and provides deterministic cleanup.
 return function(owner)
     local manager = {}
 
