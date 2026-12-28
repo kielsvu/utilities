@@ -1,4 +1,3 @@
--- Window creation and rendering for Nexora UI V2.
 return function(ctx)
     local Badge = ctx.Badge
     local BrandIcon = ctx.BrandIcon
