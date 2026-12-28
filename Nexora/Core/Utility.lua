@@ -1,4 +1,3 @@
--- Common safe callback wrapper used by component modules.
 return function()
     return function(callback, ...)
         if callback then
