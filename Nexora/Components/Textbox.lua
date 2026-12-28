@@ -1,6 +1,5 @@
--- Nexora UI V2 component module.
 return function(ctx, self, getParent)
-    local Nexora = ctx.Nexora
+	local Nexora = ctx.Nexora
     local T = ctx.T
     local New = ctx.New
     local Corner = ctx.Corner
