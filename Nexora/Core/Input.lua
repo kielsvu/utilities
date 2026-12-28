@@ -1,4 +1,3 @@
--- Shared input predicates used by controls and window interactions.
 return function()
     return {
         IsPress = function(input)
