@@ -1,4 +1,3 @@
--- Nexora UI V2 component module.
 return function(ctx, self, getParent)
     local Nexora = ctx.Nexora
     local T = ctx.T
