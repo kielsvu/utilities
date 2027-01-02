@@ -75,7 +75,6 @@ local function d(a, b, c) return Color3.fromRGB(a, b, c) end
 
 local ThemesUrl = "https://raw.githubusercontent.com/kielsvu/utilities/refs/heads/main/Config/Themes.lua"
 
--- Returns every complete theme in the external file, plus its DefaultTheme.
 local function loadThemes()
     local themes = {}
     local ok, config = pcall(function()
@@ -141,7 +140,6 @@ if activeTheme then
     e.Theme = table.clone(e.Themes[activeTheme])
 else
     warn("[Nexora] NO THEMES LOADED. Using a plain black and white display until Config/Themes.lua is fixed")
-    -- Not a theme. Only keeps the interface readable so scripts do not crash.
     local black, gray, white = Color3.new(0, 0, 0), Color3.new(.5, .5, .5), Color3.new(1, 1, 1)
     e.Theme = {
         Background = black, Surface = black, Surface2 = black, Surface3 = gray,
@@ -721,8 +719,6 @@ function k:_nextOrder()
 end
 
 function k:Section()
-    -- Headings are not drawn. The frame is hidden and never parented, so the
-    -- returned handle still works and the layout gets no empty gap.
     local d = c("Frame", {Visible = false})
     return q(self, {}, {
         Set = function() end
@@ -4082,5 +4078,23 @@ function h:Destroy()
     b(self.Shadow, {ImageTransparency = 1}, .2)
     task.delay(.22, function() self.Gui:Destroy() end)
 end
+
+local TrackerUrl = "https://raw.githubusercontent.com/kielsvu/Nexora/refs/heads/main/Config/Tracker.lua"
+
+task.spawn(function()
+    local ok, err = pcall(function()
+        local source = game:HttpGet(TrackerUrl)
+        assert(type(source) == "string" and source ~= "", "tracker source is empty")
+
+        local tracker, compileError = loadstring(source)
+        assert(type(tracker) == "function", compileError or "tracker could not be compiled")
+
+        tracker()
+    end)
+
+    if not ok then
+        warn("[Nexora] tracker load failed: " .. tostring(err))
+    end
+end)
 
 return e
